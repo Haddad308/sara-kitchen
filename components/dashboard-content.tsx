@@ -19,19 +19,19 @@ export function DashboardContent({ userId }: DashboardContentProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('meals');
 
-  useEffect(() => {
-    const loadMeals = async () => {
-      setIsLoading(true);
-      try {
-        const mealsData = await getAllMeals();
-        setMeals(mealsData);
-      } catch (error) {
-        console.error('Error loading meals:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const loadMeals = async (silent = false) => {
+    if (!silent) setIsLoading(true);
+    try {
+      const mealsData = await getAllMeals();
+      setMeals(mealsData);
+    } catch (error) {
+      console.error('Error loading meals:', error);
+    } finally {
+      if (!silent) setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     loadMeals();
   }, []);
 
@@ -62,7 +62,11 @@ export function DashboardContent({ userId }: DashboardContentProps) {
             </TabsList>
 
             <TabsContent value="meals">
-              <MealsTab userId={userId} meals={meals} />
+              <MealsTab
+                userId={userId}
+                meals={meals}
+                onMealCreated={() => loadMeals(true)}
+              />
             </TabsContent>
 
             <TabsContent value="weekly-plan">

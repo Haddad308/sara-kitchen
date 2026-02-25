@@ -52,6 +52,29 @@ export async function getAllMeals(): Promise<Meal[]> {
   }
 }
 
+export type CreateMealInput = Omit<Meal, 'id' | 'createdAt'>;
+
+export async function createMeal(
+  meal: CreateMealInput
+): Promise<Meal | null> {
+  try {
+    const mealsRef = collection(db, 'meals');
+    const docRef = await addDoc(mealsRef, {
+      ...meal,
+      createdAt: new Date(),
+    });
+
+    return {
+      id: docRef.id,
+      ...meal,
+      createdAt: new Date(),
+    };
+  } catch (error) {
+    console.error('Error creating meal:', error);
+    return null;
+  }
+}
+
 export async function getMealById(id: string): Promise<Meal | null> {
   try {
     const mealRef = doc(db, 'meals', id);
